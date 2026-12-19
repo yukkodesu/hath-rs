@@ -24,7 +24,7 @@ tokio-util = "0.7"
 hyper = { version = "1", features = ["full"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 reqwest = { version = "0.13", default-features = false, features = ["socks"] }
-p12 = "0.6"
+p12-keystore = { version = "0.4.3", features = ["pbes1"] }
 openssl = { version = "0.10", optional = true }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"], optional = true }
 rustls-native-certs = { version = "0.8", optional = true }

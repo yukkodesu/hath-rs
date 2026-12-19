@@ -7,7 +7,7 @@ use std::sync::atomic::Ordering;
 use crate::rpc_client::RpcClient;
 use crate::server::{AppState, start_server, stop_server, tls};
 use arc_swap::ArcSwap;
-use p12::PFX;
+use p12_keystore::Pkcs12Archive;
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::task::JoinHandle;
@@ -32,37 +32,25 @@ struct ParsedP12Certificate {
 }
 
 fn parse_p12_certificate(data: &[u8], password: &str) -> Result<ParsedP12Certificate> {
-    let pfx = PFX::parse(data)
+    // Keep all bags so duplicate keys and ambiguous certificate chains are rejected.
+    let archive = Pkcs12Archive::from_pkcs12(data, password)
         .map_err(|error| HathError::Tls(format!("invalid PKCS12 archive: {error}")))?;
-    if !pfx.verify_mac(password) {
+    let [key_bag] = archive.keys.as_slice() else {
         return Err(HathError::Tls(
-            "PKCS12 archive integrity check failed".into(),
+            "PKCS12 archive must contain exactly one private key".into(),
         ));
-    }
-    let private_key = pfx.key_bags(password).map_err(|error| {
-        HathError::Tls(format!("failed to decrypt PKCS12 private key: {error}"))
-    })?;
-    let cert_chain = pfx
-        .cert_x509_bags(password)
-        .map_err(|error| HathError::Tls(format!("failed to decrypt PKCS12 certificates: {error}")))?
-        .into_iter()
-        .map(CertificateDer::from)
-        .collect::<Vec<_>>();
-    let private_key = select_private_key(private_key)?;
+    };
+    let private_key = PrivatePkcs8KeyDer::from(key_bag.key.as_der().to_vec()).into();
+    let cert_chain = archive
+        .certs
+        .iter()
+        .map(|bag| CertificateDer::from(bag.cert.as_der().to_vec()))
+        .collect();
 
     Ok(ParsedP12Certificate {
         cert_chain: order_certificate_chain(cert_chain, &private_key)?,
         private_key,
     })
-}
-
-fn select_private_key(mut private_keys: Vec<Vec<u8>>) -> Result<PrivateKeyDer<'static>> {
-    if private_keys.len() != 1 {
-        return Err(HathError::Tls(
-            "PKCS12 archive must contain exactly one private key".into(),
-        ));
-    }
-    Ok(PrivatePkcs8KeyDer::from(private_keys.pop().unwrap()).into())
 }
 
 fn order_certificate_chain(
