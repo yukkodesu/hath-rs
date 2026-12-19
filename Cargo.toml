@@ -53,7 +53,7 @@ fs2 = "0.4"
 arc-swap = "1"
 uuid = { version = "1", features = ["v7"] }
 socket2 = "0.6"
-mimalloc = { git = "https://github.com/yukkodesu/mimalloc_rust.git", rev = "8d2745785801c976a92298b7ee4a8c8411c868d7", optional = true }
+mimalloc = { git = "https://github.com/yukkodesu/mimalloc_rust.git", rev = "4e5c5d10ec0473c4ff2fc5c3308679f9ebf18c9d", optional = true }
 tokio-io-timeout = "1.2.1"
 
 [dev-dependencies]
