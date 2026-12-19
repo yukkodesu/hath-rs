@@ -1146,7 +1146,7 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 [[package]]
 name = "libmimalloc-sys"
 version = "0.1.49"
-source = "git+https://github.com/yukkodesu/mimalloc_rust.git?rev=4e5c5d10ec0473c4ff2fc5c3308679f9ebf18c9d#4e5c5d10ec0473c4ff2fc5c3308679f9ebf18c9d"
+source = "git+https://github.com/yukkodesu/mimalloc_rust.git?rev=ab5907f65960169c20d4d23cb1f750abcac8d7bd#ab5907f65960169c20d4d23cb1f750abcac8d7bd"
 dependencies = [
  "cc",
 ]
@@ -1196,7 +1196,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "mimalloc"
 version = "0.1.52"
-source = "git+https://github.com/yukkodesu/mimalloc_rust.git?rev=4e5c5d10ec0473c4ff2fc5c3308679f9ebf18c9d#4e5c5d10ec0473c4ff2fc5c3308679f9ebf18c9d"
+source = "git+https://github.com/yukkodesu/mimalloc_rust.git?rev=ab5907f65960169c20d4d23cb1f750abcac8d7bd#ab5907f65960169c20d4d23cb1f750abcac8d7bd"
 dependencies = [
  "libmimalloc-sys",
 ]
